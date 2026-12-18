@@ -1,0 +1,210 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-cairo), 'Cairo', system-ui, sans-serif;
+  --font-serif: var(--font-amiri), 'Amiri', serif;
+
+  --color-navy: var(--navy);
+  --color-navy-soft: var(--navy-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-ivory: var(--ivory);
+  --color-emerald: var(--emerald);
+  --color-crimson: var(--crimson);
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+
+  --animate-shimmer: shimmer 2.8s ease-in-out infinite;
+  --animate-aurora: aurora 18s ease-in-out infinite alternate;
+}
+
+:root {
+  color-scheme: light;
+  --navy: #0b132b;
+  --navy-soft: #1c2541;
+  --gold: #c5a059;
+  --gold-soft: #e9dcc0;
+  --ivory: #faf8f5;
+  --emerald: #0f5132;
+  --crimson: #991b1b;
+
+  --background: var(--ivory);
+  --foreground: var(--navy);
+  --card: #ffffff;
+  --card-foreground: var(--navy);
+  --popover: #ffffff;
+  --popover-foreground: var(--navy);
+  --primary: var(--navy);
+  --primary-foreground: var(--ivory);
+  --secondary: #f1ece3;
+  --secondary-foreground: var(--navy);
+  --muted: #f1ece3;
+  --muted-foreground: #5b6275;
+  --accent: var(--gold);
+  --accent-foreground: var(--navy);
+  --destructive: var(--crimson);
+  --border: #e7e0d2;
+  --input: #ddd4c2;
+  --ring: var(--gold);
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  60%,
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+@keyframes aurora {
+  0% {
+    background-position: 0% 50%, 100% 50%, 50% 0%;
+  }
+  100% {
+    background-position: 100% 50%, 0% 50%, 50% 100%;
+  }
+}
+
+@utility royal-aurora {
+  background-color: var(--navy);
+  background-image:
+    radial-gradient(ellipse 60% 50% at 20% 30%, color-mix(in oklab, var(--gold) 28%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 80% 60%, color-mix(in oklab, var(--emerald) 45%, transparent), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, color-mix(in oklab, var(--navy-soft) 90%, transparent), transparent 70%);
+  background-size: 200% 200%, 200% 200%, 200% 200%;
+  animation: var(--animate-aurora);
+}
+
+@utility gold-shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, #ffffff 55%, transparent), transparent);
+    animation: var(--animate-shimmer);
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+
+@utility royal-lift {
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+  &:hover {
+    transform: translateY(-4px) perspective(900px) rotateX(2deg);
+    border-color: color-mix(in oklab, var(--gold) 40%, transparent);
+    box-shadow:
+      0 18px 40px -18px color-mix(in oklab, var(--navy) 35%, transparent),
+      0 0 0 1px color-mix(in oklab, var(--gold) 25%, transparent),
+      0 0 24px -6px color-mix(in oklab, var(--gold) 45%, transparent);
+  }
+}
+
+@keyframes dust-drift {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 280px 160px, -220px 300px;
+  }
+}
+
+@utility royal-dust {
+  background-image:
+    radial-gradient(circle, color-mix(in oklab, var(--gold) 80%, transparent) 1px, transparent 1.8px),
+    radial-gradient(circle, color-mix(in oklab, var(--gold-soft) 90%, transparent) 1.2px, transparent 2.2px);
+  background-size: 140px 140px, 230px 230px;
+  animation: dust-drift 45s linear infinite;
+}
+
+@utility royal-ripple {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(circle, color-mix(in oklab, var(--gold-soft) 75%, transparent) 0%, transparent 65%);
+    opacity: 0;
+    transform: scale(0.3);
+    transition:
+      opacity 0.4s ease,
+      transform 0.4s ease;
+    pointer-events: none;
+  }
+  &:active::before {
+    opacity: 1;
+    transform: scale(1.4);
+    transition: transform 0.25s ease-out, opacity 0.25s ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .royal-aurora,
+  .royal-dust,
+  .gold-shimmer::after {
+    animation: none;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: static;
+    inset: 0;
+    margin: auto;
+  }
+}
