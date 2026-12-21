@@ -15,10 +15,10 @@ import {
   sortedSessions,
   waLink,
 } from '@/lib/platform'
-import type { Student } from '@/lib/types'
+import type { CheckInMethod, Student } from '@/lib/types'
 import { AnimatedNumber, Card, PayBadge, Pill } from './ui'
 
-const methodLabel = { qr: 'مسح QR', code: 'كود يدوي', name: 'بحث بالاسم' } as const
+const methodLabel: Record<CheckInMethod, string> = { qr: 'مسح QR', code: 'كود يدوي', name: 'بحث بالاسم', manual: 'تحضير يدوي' }
 
 export function StudentKpis({ student }: { student: Student }) {
   const { data } = usePlatform()

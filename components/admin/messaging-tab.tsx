@@ -28,6 +28,10 @@ const templateFields: Array<{ key: keyof WaTemplates; label: string }> = [
   { key: 'studentSubscription', label: 'رسالة الاشتراك للطالب' },
   { key: 'parentGrades', label: 'رسالة الدرجات لولي الأمر' },
   { key: 'parentSubscription', label: 'رسالة الاشتراك لولي الأمر' },
+  { key: 'attendance', label: 'رسالة الحضور' },
+  { key: 'absenceAlert', label: 'تنبيه الغياب' },
+  { key: 'subscriptionReminder', label: 'تذكير الاشتراك' },
+  { key: 'monthlyReport', label: 'التقرير الشهري لولي الأمر' },
 ]
 
 function buildMessages(data: PlatformData, student: Student, kind: MessageKind) {
@@ -65,17 +69,18 @@ export function MessagingTab() {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
     const read = (key: keyof WaTemplates) => String(form.get(key) ?? '').trim()
+    const prev = data.settings.waTemplates
     const waTemplates: WaTemplates = {
-      studentGrades: read('studentGrades'),
-      studentSubscription: read('studentSubscription'),
-      parentGrades: read('parentGrades'),
-      parentSubscription: read('parentSubscription'),
+      studentGrades: read('studentGrades') || prev.studentGrades,
+      studentSubscription: read('studentSubscription') || prev.studentSubscription,
+      parentGrades: read('parentGrades') || prev.parentGrades,
+      parentSubscription: read('parentSubscription') || prev.parentSubscription,
+      attendance: read('attendance') || prev.attendance,
+      absenceAlert: read('absenceAlert') || prev.absenceAlert,
+      subscriptionReminder: read('subscriptionReminder') || prev.subscriptionReminder,
+      monthlyReport: read('monthlyReport') || prev.monthlyReport,
     }
-    if (Object.values(waTemplates).some((t) => !t)) {
-      notify('لا يمكن حفظ قالب فارغ', 'error')
-      return
-    }
-    setData((prev) => ({ ...prev, settings: { ...prev.settings, waTemplates } }))
+    setData((prevData) => ({ ...prevData, settings: { ...prevData.settings, waTemplates } }))
     notify('تم حفظ قوالب الرسائل')
   }
 

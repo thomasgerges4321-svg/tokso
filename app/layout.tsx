@@ -3,30 +3,41 @@ import type { Metadata, Viewport } from 'next'
 import { Amiri, Cairo } from 'next/font/google'
 import { PlatformProvider } from '@/context/PlatformContext'
 import { Toaster } from '@/components/royal/toaster'
+import { PwaRegister } from '@/components/royal/pwa-register'
 import './globals.css'
 
 const amiri = Amiri({ subsets: ['arabic', 'latin'], weight: ['400', '700'], variable: '--font-amiri' })
 const cairo = Cairo({ subsets: ['arabic', 'latin'], variable: '--font-cairo' })
 
 export const metadata: Metadata = {
-  title: 'الأكاديمية الملكية | منصة التعليم الفاخرة',
+  title: {
+    default: 'الأكاديمية الملكية | منصة التعليم الفاخرة',
+    template: '%s | الأكاديمية الملكية',
+  },
   description:
     'منصة تعليمية ملكية متكاملة: بطاقات QR للطلاب، حضور ذكي، درجات وواجبات، بوابة أولياء الأمور، ومدفوعات شهرية.',
-  generator: 'v0.app',
-  icons: {
-    icon: [
-      { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
-      { url: '/icon-dark-32x32.png', media: '(prefers-color-scheme: dark)' },
-      { url: '/icon.svg', type: 'image/svg+xml' },
-    ],
-    apple: '/apple-icon.png',
+  applicationName: 'الأكاديمية الملكية',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    title: 'الأكاديمية الملكية',
+    statusBarStyle: 'black-translucent',
   },
+  icons: {
+    // أيقونة التاب تُضاف تلقائياً من app/icon.png (Convention) — إزالة أيقونات Vercel القديمة
+    apple: [{ url: '/apple-icon.png', type: 'image/png' }],
+  },
+  formatDetection: { telephone: false },
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0B132B',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#C5A059' },
+    { media: '(prefers-color-scheme: dark)', color: '#060B1A' },
+  ],
   width: 'device-width',
   initialScale: 1,
+  maximumScale: 5,
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -37,6 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {children}
           <Toaster />
         </PlatformProvider>
+        <PwaRegister />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

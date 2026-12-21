@@ -1,0 +1,32 @@
+{
+  "name": "الأكاديمية الملكية — منصة التعليم الفاخرة",
+  "short_name": "الأكاديمية الملكية",
+  "description": "منصة تعليمية ملكية متكاملة: حضور ذكي بالـ QR، درجات وواجبات، بوابة أولياء الأمور، ومدفوعات شهرية.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#0B132B",
+  "theme_color": "#060B1A",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "192x192 512x512 1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-icon.png",
+      "sizes": "180x180 512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "بوابة الطالب", "url": "/" },
+    { "name": "لوحة الإدارة", "url": "/" }
+  ]
+}

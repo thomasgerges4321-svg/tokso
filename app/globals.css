@@ -84,6 +84,83 @@
   }
 }
 
+/* ══════════════ الوضع الليلي الفخم (Dark Mode) ══════════════ */
+.dark {
+  color-scheme: dark;
+  --navy: #060b1a;
+  --navy-soft: #0c142b;
+  --gold: #d4af37;
+  --gold-soft: #e9dcc0;
+  --ivory: #f5f1e8;
+
+  --background: #060b1a;
+  --foreground: #f5f1e8;
+  --card: #0c142b;
+  --card-foreground: #f5f1e8;
+  --popover: #0c142b;
+  --popover-foreground: #f5f1e8;
+  --primary: #d4af37;
+  --primary-foreground: #060b1a;
+  --secondary: #121c38;
+  --secondary-foreground: #f5f1e8;
+  --muted: #121c38;
+  --muted-foreground: #a9b2c9;
+  --accent: #d4af37;
+  --accent-foreground: #060b1a;
+  --border: rgba(212, 175, 55, 0.28);
+  --input: rgba(212, 175, 55, 0.28);
+  --ring: #d4af37;
+}
+
+/* توافق النصوص والخلفيات القديمة مع الوضع الليلي */
+.dark .text-navy {
+  color: var(--foreground);
+}
+.dark .bg-ivory {
+  background-color: rgba(245, 241, 232, 0.06);
+}
+.dark .placeholder-logo,
+.dark img[data-cover='fallback'] {
+  opacity: 0.9;
+}
+.dark ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.35);
+  border-radius: 9999px;
+}
+
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@utility animate-ticker {
+  animation: ticker var(--ticker-duration, 22s) linear infinite;
+}
+
+@keyframes watermark-fade {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.22;
+  }
+}
+
+@utility anti-piracy {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 @keyframes shimmer {
   0% {
     transform: translateX(-120%) skewX(-20deg);

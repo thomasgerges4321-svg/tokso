@@ -10,7 +10,7 @@ import type { CheckInMethod } from '@/lib/types'
 import { CameraScanner } from '@/components/royal/qr-scanner'
 import { Card, PayBadge, Pill, RButton, RInput, SectionHeading } from '@/components/royal/ui'
 
-const methodLabel: Record<CheckInMethod, string> = { qr: 'مسح QR', code: 'كود يدوي', name: 'بحث بالاسم' }
+const methodLabel: Record<CheckInMethod, string> = { qr: 'مسح QR', code: 'كود يدوي', name: 'بحث بالاسم', manual: 'تحضير يدوي' }
 
 export function AttendanceTab() {
   const { data, checkIn, notify } = usePlatform()

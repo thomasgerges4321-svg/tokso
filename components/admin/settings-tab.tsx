@@ -1,11 +1,12 @@
 'use client'
 
 import { useId, useState } from 'react'
-import { ImagePlus, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Eye, EyeOff, ImagePlus, Link, ListChecks, Megaphone, Palette, Plus, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { usePlatform } from '@/context/PlatformContext'
 import { uid } from '@/lib/platform'
-import type { Admin, PlatformSection } from '@/lib/types'
+import type { Admin, CustomLink, LandingSectionConfig, PlatformSection, TickerItem } from '@/lib/types'
 import { Card, EmptyState, Pill, RButton, RInput, SectionHeading } from '@/components/royal/ui'
+import { cn } from '@/lib/utils'
 import { InlineText } from './inline-text'
 
 export function SettingsTab({ admin }: { admin: Admin }) {
@@ -21,6 +22,11 @@ export function SettingsTab({ admin }: { admin: Admin }) {
         <GroupsEditor />
         <NamesEditor />
         <SectionsManager />
+        <BrandStudio />
+        <TickerControl />
+        <FeaturesToggles />
+        <CustomLinksManager />
+        <LandingSectionsManager />
       </div>
     </div>
   )
@@ -419,6 +425,588 @@ function SectionsManager() {
                 >
                   <Trash2 />
                 </RButton>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
+function CardTitle({ icon, title, hint }: { icon: React.ReactNode; title: string; hint?: string }) {
+  return (
+    <div className="flex items-start gap-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-gold/40 bg-gold/10 text-gold">
+        {icon}
+      </span>
+      <div className="flex flex-col gap-0.5">
+        <h3 className="font-serif text-xl font-bold text-navy">{title}</h3>
+        {hint && <p className="text-sm leading-relaxed text-muted-foreground">{hint}</p>}
+      </div>
+    </div>
+  )
+}
+
+function BrandStudio() {
+  const { data, patchSettings, notify } = usePlatform()
+  const s = data.settings
+  const [bg, setBg] = useState(s.backgroundImage ?? '')
+  const [overlay, setOverlay] = useState(s.backgroundOverlay ?? 1)
+  const [blur, setBlur] = useState(s.backgroundBlur ?? 0)
+  const [gold, setGold] = useState(s.themeGold ?? '#c5a059')
+  const [navy, setNavy] = useState(s.themeNavy ?? '#0b132b')
+  const [favicon, setFavicon] = useState(s.faviconUrl ?? '')
+  const [browserTitle, setBrowserTitle] = useState(s.browserTitle ?? '')
+
+  function save() {
+    patchSettings({
+      backgroundImage: bg || undefined,
+      backgroundOverlay: overlay,
+      backgroundBlur: blur,
+      themeGold: gold || undefined,
+      themeNavy: navy || undefined,
+      faviconUrl: favicon.trim() || undefined,
+      browserTitle: browserTitle.trim() || undefined,
+    })
+    notify('تم حفظ هوية الواجهة والخلفية')
+  }
+
+  return (
+    <Card className="flex flex-col gap-4 p-5">
+      <CardTitle
+        icon={<Palette className="size-4" />}
+        title="استوديو الهوية والخلفية"
+        hint="اضبط خلفية المنصة والألوان الأساسية واسم التبويب وأيقونته."
+      />
+      <ImageField
+        id="brand-background-input"
+        label="صورة الخلفية"
+        alt="خلفية المنصة"
+        hint="تظهر خلف الواجهة الرئيسية. PNG أو JPG حتى 300 كيلوبايت، أو ألصق رابطاً مباشراً بالأسفل."
+        value={bg}
+        onPick={(e) => pickImage(e, setBg, notify)}
+        onClear={() => setBg('')}
+      />
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="brand-background-url" className="text-sm font-semibold text-navy">
+          رابط صورة الخلفية
+        </label>
+        <RInput
+          id="brand-background-url"
+          dir="ltr"
+          value={bg}
+          onChange={(e) => setBg(e.target.value)}
+          placeholder="https://example.com/background.jpg"
+        />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between">
+          <label htmlFor="brand-overlay" className="text-sm font-semibold text-navy">
+            شفافية الطبقة العلوية
+          </label>
+          <span className="tabular-nums text-xs font-bold text-muted-foreground">{overlay.toFixed(2)}</span>
+        </div>
+        <input
+          id="brand-overlay"
+          type="range"
+          min={0}
+          max={1}
+          step={0.05}
+          value={overlay}
+          onChange={(e) => setOverlay(Number(e.target.value))}
+          className="w-full cursor-pointer accent-gold"
+        />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between">
+          <label htmlFor="brand-blur" className="text-sm font-semibold text-navy">
+            ضبابية الخلفية
+          </label>
+          <span className="tabular-nums text-xs font-bold text-muted-foreground">{blur}px</span>
+        </div>
+        <input
+          id="brand-blur"
+          type="range"
+          min={0}
+          max={20}
+          step={1}
+          value={blur}
+          onChange={(e) => setBlur(Number(e.target.value))}
+          className="w-full cursor-pointer accent-gold"
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="brand-gold" className="text-sm font-semibold text-navy">
+            اللون الذهبي
+          </label>
+          <input
+            id="brand-gold"
+            type="color"
+            value={gold}
+            onChange={(e) => setGold(e.target.value)}
+            className="h-10 w-full cursor-pointer rounded-lg border border-input bg-card p-1"
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="brand-navy" className="text-sm font-semibold text-navy">
+            اللون الكحلي
+          </label>
+          <input
+            id="brand-navy"
+            type="color"
+            value={navy}
+            onChange={(e) => setNavy(e.target.value)}
+            className="h-10 w-full cursor-pointer rounded-lg border border-input bg-card p-1"
+          />
+        </div>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="brand-favicon" className="text-sm font-semibold text-navy">
+          رابط أيقونة التبويب (Favicon)
+        </label>
+        <RInput
+          id="brand-favicon"
+          dir="ltr"
+          value={favicon}
+          onChange={(e) => setFavicon(e.target.value)}
+          placeholder="https://example.com/favicon.png"
+        />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="brand-browser-title" className="text-sm font-semibold text-navy">
+          اسم تبويب المتصفح
+        </label>
+        <RInput
+          id="brand-browser-title"
+          value={browserTitle}
+          onChange={(e) => setBrowserTitle(e.target.value)}
+          placeholder={s.platformName}
+        />
+      </div>
+      <RButton type="button" variant="navy" className="self-start" onClick={save}>
+        حفظ الهوية
+      </RButton>
+    </Card>
+  )
+}
+
+function TickerControl() {
+  const { data, setData, patchSettings, notify } = usePlatform()
+  const s = data.settings
+  const items = data.ticker ?? []
+  const [draft, setDraft] = useState('')
+
+  function addItem(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const text = draft.trim()
+    if (!text) return
+    setData((prev) => ({ ...prev, ticker: [...(prev.ticker ?? []), { id: uid('tk'), text, active: true }] }))
+    setDraft('')
+    notify('تمت إضافة عنصر للشريط')
+  }
+
+  function patchItem(id: string, patch: Partial<TickerItem>) {
+    setData((prev) => ({ ...prev, ticker: (prev.ticker ?? []).map((t) => (t.id === id ? { ...t, ...patch } : t)) }))
+  }
+
+  function removeItem(id: string) {
+    setData((prev) => ({ ...prev, ticker: (prev.ticker ?? []).filter((t) => t.id !== id) }))
+  }
+
+  return (
+    <Card className="flex flex-col gap-4 p-5">
+      <CardTitle
+        icon={<Megaphone className="size-4" />}
+        title="شريط الإعلان (Ticker)"
+        hint="نص متحرك يظهر أعلى الواجهة الرئيسية. أضف عدة عبارات لتتبدّل باستمرار."
+      />
+      <label className="flex items-center gap-2 text-sm font-semibold text-navy">
+        <input
+          type="checkbox"
+          checked={s.tickerEnabled ?? true}
+          onChange={(e) => patchSettings({ tickerEnabled: e.target.checked })}
+          className="size-4 cursor-pointer accent-gold"
+        />
+        تشغيل شريط الإعلان
+      </label>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="ticker-speed" className="text-sm font-semibold text-navy">
+            السرعة (بالثواني)
+          </label>
+          <RInput
+            id="ticker-speed"
+            type="number"
+            min={5}
+            max={120}
+            value={s.tickerSpeed ?? 22}
+            onChange={(e) => patchSettings({ tickerSpeed: Number(e.target.value) || 22 })}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="ticker-colors" className="text-sm font-semibold text-navy">
+            الألوان
+          </label>
+          <RInput
+            id="ticker-colors"
+            dir="ltr"
+            value={s.tickerColors ?? ''}
+            onChange={(e) => patchSettings({ tickerColors: e.target.value })}
+            placeholder="#C5A059"
+          />
+        </div>
+      </div>
+      {items.length === 0 ? (
+        <EmptyState text="لا توجد عناصر في الشريط بعد. أضف أول عبارة ليظهر الشريط أعلى الصفحة." />
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {items.map((t) => (
+            <li key={t.id} className="flex items-center gap-2 rounded-xl border border-border p-2">
+              <RInput
+                value={t.text}
+                onChange={(e) => patchItem(t.id, { text: e.target.value })}
+                aria-label="نص العنصر"
+              />
+              <RButton
+                variant="ghost"
+                size="icon"
+                aria-label={t.active ? 'إخفاء العنصر' : 'إظهار العنصر'}
+                className={t.active ? 'text-emerald' : 'text-muted-foreground'}
+                onClick={() => patchItem(t.id, { active: !t.active })}
+              >
+                {t.active ? <Eye /> : <EyeOff />}
+              </RButton>
+              <RButton
+                variant="ghost"
+                size="icon"
+                aria-label="حذف العنصر"
+                className="hover:bg-crimson/10 hover:text-crimson"
+                onClick={() => removeItem(t.id)}
+              >
+                <Trash2 />
+              </RButton>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form onSubmit={addItem} className="flex gap-2">
+        <label htmlFor="ticker-new" className="sr-only">
+          عنصر جديد للشريط
+        </label>
+        <RInput
+          id="ticker-new"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="عبارة جديدة تظهر في الشريط"
+        />
+        <RButton type="submit" variant="gold">
+          <Plus /> إضافة
+        </RButton>
+      </form>
+    </Card>
+  )
+}
+
+const FEATURES: Array<{ id: string; label: string }> = [
+  { id: 'ticker', label: 'شريط الإعلان' },
+  { id: 'hero', label: 'الواجهة الرئيسية' },
+  { id: 'counters', label: 'الأرقام' },
+  { id: 'courseCards', label: 'بطاقات الكورسات' },
+  { id: 'preview', label: 'المعاينة' },
+  { id: 'diagnostic', label: 'اختبار التحديد' },
+  { id: 'packages', label: 'الباقات' },
+  { id: 'steps', label: 'الخطوات' },
+  { id: 'schedule', label: 'المواعيد' },
+  { id: 'honor', label: 'لوحة الشرف' },
+  { id: 'testimonials', label: 'آراء الطلاب' },
+  { id: 'faq', label: 'الأسئلة الشائعة' },
+  { id: 'whatsapp', label: 'زر واتساب العائم' },
+  { id: 'bottomNav', label: 'شريط التنقل السفلي' },
+]
+
+function FeaturesToggles() {
+  const { data, patchSettings } = usePlatform()
+  const features = data.settings.features ?? {}
+
+  function toggle(id: string) {
+    const enabled = features[id] !== false
+    patchSettings({ features: { ...features, [id]: !enabled } })
+  }
+
+  return (
+    <Card className="flex flex-col gap-4 p-5 lg:col-span-2">
+      <CardTitle
+        icon={<SlidersHorizontal className="size-4" />}
+        title="مفاتيح المزايا"
+        hint="شغّل أو أطفئ أي قسم في الواجهة الرئيسية. يظهر القسم عند تفعيله هنا ووجوده ضمن منشئ الأقسام بالأسفل."
+      />
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {FEATURES.map((f) => {
+          const on = features[f.id] !== false
+          return (
+            <button
+              key={f.id}
+              type="button"
+              role="switch"
+              aria-checked={on}
+              onClick={() => toggle(f.id)}
+              className={cn(
+                'flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+                on ? 'border-emerald/40 bg-emerald/10 text-navy' : 'border-border bg-muted text-muted-foreground',
+              )}
+            >
+              <span>{f.label}</span>
+              <span
+                className={cn(
+                  'inline-flex h-5 w-9 shrink-0 items-center rounded-full px-0.5 transition',
+                  on ? 'justify-end bg-emerald' : 'justify-start bg-border',
+                )}
+              >
+                <span className="size-4 rounded-full bg-ivory shadow" />
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </Card>
+  )
+}
+
+function CustomLinksManager() {
+  const { data, setData, notify } = usePlatform()
+  const links = data.customLinks ?? []
+  const [label, setLabel] = useState('')
+  const [url, setUrl] = useState('')
+
+  function addLink(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const nextLabel = label.trim()
+    const nextUrl = url.trim()
+    if (!nextLabel || !nextUrl) {
+      notify('أكمل اسم الرابط وعنوانه', 'error')
+      return
+    }
+    setData((prev) => ({
+      ...prev,
+      customLinks: [...(prev.customLinks ?? []), { id: uid('link'), label: nextLabel, url: nextUrl, active: true }],
+    }))
+    setLabel('')
+    setUrl('')
+    notify('تمت إضافة الرابط')
+  }
+
+  function patchLink(id: string, patch: Partial<CustomLink>) {
+    setData((prev) => ({
+      ...prev,
+      customLinks: (prev.customLinks ?? []).map((x) => (x.id === id ? { ...x, ...patch } : x)),
+    }))
+  }
+
+  function removeLink(id: string) {
+    setData((prev) => ({ ...prev, customLinks: (prev.customLinks ?? []).filter((x) => x.id !== id) }))
+  }
+
+  return (
+    <Card className="flex flex-col gap-4 p-5">
+      <CardTitle
+        icon={<Link className="size-4" />}
+        title="روابط منطقة تسجيل الدخول"
+        hint="روابط سريعة (تليجرام، يوتيوب، إعلان) تظهر قرب منطقة الدخول."
+      />
+      <form onSubmit={addLink} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+        <label htmlFor="link-label" className="sr-only">
+          اسم الرابط
+        </label>
+        <RInput id="link-label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="اسم الرابط" />
+        <label htmlFor="link-url" className="sr-only">
+          عنوان الرابط
+        </label>
+        <RInput
+          id="link-url"
+          dir="ltr"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="https://t.me/..."
+        />
+        <RButton type="submit" variant="gold">
+          <Plus /> إضافة
+        </RButton>
+      </form>
+      {links.length === 0 ? (
+        <p className="text-sm text-muted-foreground">لا توجد روابط بعد.</p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {links.map((l) => (
+            <li key={l.id} className="flex items-center gap-2 rounded-xl border border-border p-2">
+              <RInput
+                value={l.label}
+                onChange={(e) => patchLink(l.id, { label: e.target.value })}
+                aria-label="اسم الرابط"
+              />
+              <RInput
+                dir="ltr"
+                value={l.url}
+                onChange={(e) => patchLink(l.id, { url: e.target.value })}
+                aria-label="عنوان الرابط"
+              />
+              <RButton
+                variant="ghost"
+                size="icon"
+                aria-label={l.active === false ? 'تفعيل الرابط' : 'تعطيل الرابط'}
+                className={l.active === false ? 'text-muted-foreground' : 'text-emerald'}
+                onClick={() => patchLink(l.id, { active: l.active === false })}
+              >
+                {l.active === false ? <EyeOff /> : <Eye />}
+              </RButton>
+              <RButton
+                variant="ghost"
+                size="icon"
+                aria-label="حذف الرابط"
+                className="hover:bg-crimson/10 hover:text-crimson"
+                onClick={() => removeLink(l.id)}
+              >
+                <Trash2 />
+              </RButton>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
+function LandingSectionsManager() {
+  const { data, setData, notify } = usePlatform()
+  const sections = [...(data.landingSections ?? [])].sort((a, b) => a.order - b.order)
+
+  function addSection() {
+    const maxOrder = sections.reduce((m, x) => Math.max(m, x.order), 0)
+    setData((prev) => ({
+      ...prev,
+      landingSections: [...(prev.landingSections ?? []), { id: uid('ls'), title: 'قسم جديد', visible: true, order: maxOrder + 1 }],
+    }))
+    notify('تمت إضافة قسم جديد')
+  }
+
+  function patchSection(id: string, patch: Partial<LandingSectionConfig>) {
+    setData((prev) => ({
+      ...prev,
+      landingSections: (prev.landingSections ?? []).map((x) => (x.id === id ? { ...x, ...patch } : x)),
+    }))
+  }
+
+  function removeSection(id: string) {
+    setData((prev) => ({ ...prev, landingSections: (prev.landingSections ?? []).filter((x) => x.id !== id) }))
+  }
+
+  function move(id: string, dir: -1 | 1) {
+    setData((prev) => {
+      const list = [...(prev.landingSections ?? [])].sort((a, b) => a.order - b.order)
+      const i = list.findIndex((x) => x.id === id)
+      const j = i + dir
+      if (i < 0 || j < 0 || j >= list.length) return prev
+      const a = list[i]
+      const b = list[j]
+      return {
+        ...prev,
+        landingSections: (prev.landingSections ?? []).map((x) =>
+          x.id === a.id ? { ...x, order: b.order } : x.id === b.id ? { ...x, order: a.order } : x,
+        ),
+      }
+    })
+  }
+
+  return (
+    <Card className="flex flex-col gap-4 p-5 lg:col-span-2">
+      <div className="flex items-start justify-between gap-3">
+        <CardTitle
+          icon={<ListChecks className="size-4" />}
+          title="منشئ الأقسام والواجهة"
+          hint="رتّب أقسام الصفحة الرئيسية وأظهرها أو أخفِها."
+        />
+        <RButton type="button" variant="gold" onClick={addSection}>
+          <Plus /> إضافة قسم
+        </RButton>
+      </div>
+      {sections.length === 0 ? (
+        <EmptyState text="لا توجد أقسام بعد. أضف أول قسم لتنظيم الواجهة الرئيسية." />
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {sections.map((s, idx) => (
+            <li key={s.id} className="flex flex-col gap-3 rounded-xl border border-border p-4">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-muted-foreground tabular-nums">#{s.order}</span>
+                <RInput
+                  value={s.title}
+                  onChange={(e) => patchSection(s.id, { title: e.target.value })}
+                  aria-label="عنوان القسم"
+                />
+                <Pill tone={s.visible ? 'emerald' : 'muted'}>{s.visible ? 'ظاهر' : 'مخفي'}</Pill>
+                <RButton
+                  variant="ghost"
+                  size="icon"
+                  aria-label="تحريك للأعلى"
+                  disabled={idx === 0}
+                  onClick={() => move(s.id, -1)}
+                >
+                  <ArrowUp />
+                </RButton>
+                <RButton
+                  variant="ghost"
+                  size="icon"
+                  aria-label="تحريك للأسفل"
+                  disabled={idx === sections.length - 1}
+                  onClick={() => move(s.id, 1)}
+                >
+                  <ArrowDown />
+                </RButton>
+                <RButton
+                  variant="ghost"
+                  size="icon"
+                  aria-label={s.visible ? 'إخفاء القسم' : 'إظهار القسم'}
+                  className={s.visible ? 'text-emerald' : 'text-muted-foreground'}
+                  onClick={() => patchSection(s.id, { visible: !s.visible })}
+                >
+                  {s.visible ? <Eye /> : <EyeOff />}
+                </RButton>
+                <RButton
+                  variant="ghost"
+                  size="icon"
+                  aria-label="حذف القسم"
+                  className="hover:bg-crimson/10 hover:text-crimson"
+                  onClick={() => removeSection(s.id)}
+                >
+                  <Trash2 />
+                </RButton>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-3">
+                <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+                  الوصف
+                  <RInput
+                    value={s.body ?? ''}
+                    onChange={(e) => patchSection(s.id, { body: e.target.value })}
+                    placeholder="نص اختياري"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+                  نص الرابط
+                  <RInput
+                    value={s.linkLabel ?? ''}
+                    onChange={(e) => patchSection(s.id, { linkLabel: e.target.value })}
+                    placeholder="مثال: اعرف المزيد"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+                  عنوان الرابط
+                  <RInput
+                    dir="ltr"
+                    value={s.linkUrl ?? ''}
+                    onChange={(e) => patchSection(s.id, { linkUrl: e.target.value })}
+                    placeholder="https://..."
+                  />
+                </label>
               </div>
             </li>
           ))}

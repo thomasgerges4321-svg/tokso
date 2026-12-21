@@ -1,18 +1,26 @@
 'use client'
 
 import { useState } from 'react'
-import { BookOpen, CreditCard, IdCard, PlayCircle } from 'lucide-react'
+import { BookOpen, Brain, CreditCard, IdCard, PlayCircle, Trophy, Wrench } from 'lucide-react'
 import { usePlatform } from '@/context/PlatformContext'
 import { fmtMoney, fmtMonth, hasPaidAccess } from '@/lib/platform'
 import type { Payment, Student } from '@/lib/types'
+import { AiAssistant } from './ai-assistant'
 import { CheckoutModal } from './checkout-modal'
+import { CourseCards } from './course-cards'
+import { FlashcardsSection } from './flashcards'
 import { LessonPlayer } from './lesson-player'
+import { MasterySection } from './mastery'
+import { MistakeBank } from './mistake-bank'
+import { MotivationHub } from './motivation'
+import { SmartParentReport } from './parent-report'
 import { PortalHeader } from './portal-header'
 import { StudentDossier, StudentKpis } from './student-dossier'
 import { StudentPass } from './student-pass'
+import { StudyPlanner } from './study-planner'
 import { Card, FadeUp, PayBadge, RButton, SectionHeading, TabBar } from './ui'
 
-type Tab = 'pass' | 'courses' | 'billing'
+type Tab = 'pass' | 'courses' | 'learn' | 'motivation' | 'billing' | 'tools'
 
 export function StudentPortal({ student }: { student: Student }) {
   const { data } = usePlatform()
@@ -49,7 +57,10 @@ export function StudentPortal({ student }: { student: Student }) {
           tabs={[
             { id: 'pass', label: 'بطاقتي وبياناتي', icon: <IdCard /> },
             { id: 'courses', label: 'كورساتي', icon: <BookOpen /> },
+            { id: 'learn', label: 'الإتقان والمراجعة', icon: <Brain /> },
+            { id: 'motivation', label: 'التحفيز والمتجر', icon: <Trophy /> },
             { id: 'billing', label: 'المدفوعات', icon: <CreditCard /> },
+            { id: 'tools', label: 'أدواتي', icon: <Wrench /> },
           ]}
         />
 
@@ -90,31 +101,51 @@ export function StudentPortal({ student }: { student: Student }) {
             ) : (
               <>
                 <SectionHeading title="كورساتي" subtitle="اختر كورساً لدخول مسرح الدروس" />
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {courses.map((c) => (
-                    <Card key={c.id} lift className="flex flex-col gap-3 p-6">
-                      <p className="text-xs font-semibold text-gold">{c.level}</p>
-                      <h3 className="font-serif text-2xl font-bold text-navy">{c.title}</h3>
-                      <p className="flex-1 text-sm leading-relaxed text-muted-foreground">{c.description}</p>
-                      <div className="flex items-center justify-between pt-2">
-                        <span className="text-xs text-muted-foreground">
-                          {c.lessons.length.toLocaleString('ar-EG')} دروس · {c.instructor}
-                        </span>
-                        <RButton variant="gold" size="sm" onClick={() => setCourseId(c.id)}>
-                          <PlayCircle /> ابدأ
-                        </RButton>
-                      </div>
-                    </Card>
-                  ))}
-                </div>
+                {courses.length > 0 ? (
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {courses.map((c) => (
+                      <Card key={c.id} lift className="flex flex-col gap-3 p-6">
+                        <p className="text-xs font-semibold text-gold">{c.level}</p>
+                        <h3 className="font-serif text-2xl font-bold text-navy">{c.title}</h3>
+                        <p className="flex-1 text-sm leading-relaxed text-muted-foreground">{c.description}</p>
+                        <div className="flex items-center justify-between pt-2">
+                          <span className="text-xs text-muted-foreground">
+                            {c.lessons.length.toLocaleString('ar-EG')} دروس · {c.instructor}
+                          </span>
+                          <RButton variant="gold" size="sm" onClick={() => setCourseId(c.id)}>
+                            <PlayCircle /> ابدأ
+                          </RButton>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                ) : null}
+                <CourseCards studentId={student.id} showHeading />
               </>
             )}
           </FadeUp>
         )}
 
+        {tab === 'learn' && (
+          <FadeUp className="flex flex-col gap-6">
+            <MasterySection studentId={student.id} />
+            <FlashcardsSection studentId={student.id} />
+            <MistakeBank studentId={student.id} />
+          </FadeUp>
+        )}
+
+        {tab === 'motivation' && (
+          <FadeUp>
+            <MotivationHub student={student} />
+          </FadeUp>
+        )}
+
         {tab === 'billing' && (
           <FadeUp className="flex flex-col gap-4">
-            <SectionHeading title="الاشتراكات الشهرية" subtitle="ادفع اشتراكك بأمان عبر البطاقة أو فودافون كاش أو فوري" />
+            <SectionHeading
+              title="الاشتراكات الشهرية"
+              subtitle="ادفع اشتراكك بأمان عبر فودافون كاش أو إنستا باي، ثم يفتح الاشتراك فور موافقة الإدارة"
+            />
             <div className="grid gap-3 md:grid-cols-2">
               {payments.map((p) => (
                 <Card key={p.id} lift className="flex items-center justify-between gap-4 p-5">
@@ -132,6 +163,14 @@ export function StudentPortal({ student }: { student: Student }) {
                 </Card>
               ))}
             </div>
+          </FadeUp>
+        )}
+
+        {tab === 'tools' && (
+          <FadeUp className="flex flex-col gap-6">
+            <StudyPlanner studentId={student.id} />
+            <SmartParentReport studentId={student.id} />
+            <AiAssistant studentId={student.id} />
           </FadeUp>
         )}
       </main>
